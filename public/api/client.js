@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:3000/api/v1/tasks';
+const API_BASE_URL = "/api/v1/tasks";
 
 async function sendRequest(url, options = {}) {
   const response = await fetch(url, {
