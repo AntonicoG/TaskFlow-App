@@ -1,9 +1,11 @@
 const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
 
-if (!process.env.PORT) {
-  throw new Error('El puerto no está definido');
-}
+const port = process.env.PORT || 3000;
+
+module.exports = {
+  port,
+};
 
 const portNumber = Number(process.env.PORT);
 
