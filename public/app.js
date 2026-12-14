@@ -1,4 +1,4 @@
-import { getTasks, createTask, removeTask } from "./server/src/api/client.js";
+import { getTasks, createTask, removeTask } from "./api/client.js";
 
 const MAX_TITLE_LENGTH = 100;
 const VALID_PRIORITIES = ["baja", "media", "alta"];
@@ -558,4 +558,11 @@ filterButtons.forEach((btn) => {
 });
 
 initTheme();
-init();
+init().catch((err) => {
+  tasks = [];
+  setNetworkState({
+    loading: false,
+    error: err.message || "No se pudo conectar con el servidor."
+  });
+  render();
+});

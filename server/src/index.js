@@ -1,9 +1,13 @@
-const express = require('express');
+const path = require("path");
+const express = require("express");
 const cors = require('cors');
 const config = require('./config/env');
 const taskRoutes = require('./routes/task.routes');
 
 const app = express();
+
+// Servir archivos estáticos desde la raíz del proyecto (o desde public/ si los mueves allí)
+app.use(express.static(path.join(__dirname, "../../public")));
 
 // Middlewares globales
 app.use(cors());
@@ -22,6 +26,11 @@ app.use((err, req, res, next) => {
   return res.status(500).json({ error: 'Error interno del servidor' });
 });
 
-app.listen(config.port, () => {
-  console.log(`Servidor corriendo en http://localhost:${config.port}`);
-});
+// Solo escuchar puerto en ejecución directa (desarrollo local)
+if (require.main === module) {
+  app.listen(config.port, () => {
+    console.log(`Servidor corriendo en http://localhost:${config.port}`);
+  });
+}
+
+module.exports = app;
