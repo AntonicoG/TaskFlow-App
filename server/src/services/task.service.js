@@ -4,7 +4,7 @@ const VALID_PRIORITIES = ['baja', 'media', 'alta'];
 let tasks = [];
 let nextId = 1;
 
-function validarYLimpiarDatos(data) {
+function validarYLimpiarDatos(data, excludeId = null) {
   if (!data || typeof data !== 'object') {
     throw new Error('VALIDATION_ERROR: Datos de tarea no válidos');
   }
@@ -24,7 +24,9 @@ function validarYLimpiarDatos(data) {
   }
 
   const tituloRepetido = tasks.some(
-    (tarea) => tarea.title.toLowerCase() === tituloLimpio.toLowerCase()
+    (tarea) =>
+      tarea.id !== excludeId &&
+      tarea.title.toLowerCase() === tituloLimpio.toLowerCase()
   );
 
   if (tituloRepetido) {
@@ -66,6 +68,34 @@ function crearTarea(data) {
   return nuevaTarea;
 }
 
+function actualizarTarea(id, data) {
+  const idStr = String(id);
+  const indice = tasks.findIndex((tarea) => tarea.id === idStr);
+
+  if (indice === -1) {
+    throw new Error('NOT_FOUND');
+  }
+
+  const actual = tasks[indice];
+  const datosCombinados = {
+    title: data.title !== undefined ? data.title : actual.title,
+    priority: data.priority !== undefined ? data.priority : actual.priority,
+    completed: data.completed !== undefined ? data.completed : actual.completed,
+  };
+
+  const datosValidados = validarYLimpiarDatos(datosCombinados, idStr);
+
+  const tareaActualizada = {
+    ...actual,
+    title: datosValidados.title,
+    priority: datosValidados.priority,
+    completed: datosValidados.completed,
+  };
+
+  tasks[indice] = tareaActualizada;
+  return tareaActualizada;
+}
+
 function eliminarTarea(id) {
   const indice = tasks.findIndex((tarea) => tarea.id === String(id));
 
@@ -80,5 +110,6 @@ function eliminarTarea(id) {
 module.exports = {
   obtenerTodas,
   crearTarea,
+  actualizarTarea,
   eliminarTarea,
 };

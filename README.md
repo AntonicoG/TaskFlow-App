@@ -1,46 +1,61 @@
-# TaskFlow (V3)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white) ![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-Aplicación web de gestión de tareas desarrollada con **HTML5 semántico**, **Tailwind CSS** y **JavaScript (ES6 Modules)** en el frontend, conectada a una **API REST en Node.js y Express** en el backend. Incluye modo claro/oscuro, estadísticas avanzadas con porcentaje de completado, filtros de estado, prioridades, reordenación por *drag and drop* y accesibilidad con teclado/ARIA.
+# 📝 TaskFlow (V4)
 
-## Demo en vivo
+> Aplicación web de gestión de tareas con arquitectura modular, API REST y modo oscuro.
 
-* **URL de despliegue:** `https://ejercicio1apptareas.vercel.app/`
-* **Repositorio:** `https://github.com/AntonicoG/TaskFlow-App`
+Aplicación web desarrollada con **HTML5 semántico**, **Tailwind CSS** y **JavaScript (ES6 Modules)** en el frontend, conectada a una **API REST en Node.js y Express** en el backend. Incluye estadísticas en tiempo real, filtros de estado, prioridades, reordenación por *drag and drop* y accesibilidad con teclado/ARIA.
 
----
-
-## Novedades de la V3
-
-* **Migración a Backend REST (Node.js + Express):** Sustitución de `LocalStorage` por una API REST modular en `server/` con endpoints bajo `/api/v1/tasks` (`GET`, `POST`, `DELETE`), validación estricta de reglas de negocio (título no vacío, máximo 100 caracteres, unicidad sin distinción de mayúsculas y prioridades `"baja"`, `"media"`, `"alta"`), variables de entorno con `dotenv` y middleware global de manejo de errores.
-* **Cliente HTTP asíncrono:** Conexión desde el frontend mediante `fetch` (`server/src/api/client.js`) con gestión explícita de estados de **carga**, **éxito** y **error** en la interfaz.
-* **Modo claro / oscuro:** Botón en la cabecera para alternar entre tema claro y oscuro, con detección automática de la preferencia del sistema (`prefers-color-scheme`) y guardado de la elección del usuario.
-* **Panel de estadísticas mejorado:** Incorporación del **porcentaje de tareas completadas** junto con una barra de progreso dinámica en tiempo real.
-* **Rediseño de cabecera e identidad visual:** Logotipo personalizado con las iniciales **TF** y un icono de *check* integrado, título **TaskFlow** ampliado, descripción breve de la aplicación y firma de autoría (`by: Antonio G.`).
+| Despliegue | URL |
+| :--- | :--- |
+| Frontend | [Vercel](https://ejercicio1apptareas.vercel.app/) |
+| Repositorio | [GitHub](https://github.com/AntonicoG/TaskFlow-App) |
 
 ---
 
-## Funcionalidades principales
+## Características
 
-* **Creación y validación de tareas:** Formulario con validación en cliente y servidor, selección de prioridad (*Baja*, *Media*, *Alta*) y retorno automático del foco al campo de texto.
-* **Completar y eliminar tareas:** Marcar tareas como completadas (con tachado y cambio visual) o eliminarlas sincronizando con el servidor.
-* **Filtros dinámicos:** Visualización de **Todas**, **Pendientes** o **Completadas**, con indicación visual y de estado (`aria-pressed`) del filtro activo.
-* **Estadísticas en tiempo real:** Contadores de tareas totales, pendientes, completadas y porcentaje de progreso.
-* **Reordenación (*Drag and Drop*):** Permite arrastrar y soltar tareas para cambiar su orden en la lista.
-* **Diseño responsive y accesibilidad:** Adaptado a móvil y escritorio con Flexbox/utilidades de Tailwind, navegación por teclado (`:focus-visible`), etiquetas `<label>` y atributos `aria-*`.
+* **Backend REST modular (Node.js + Express):** Endpoints bajo `/api/v1/tasks` (`GET`, `POST`, `DELETE`) con validación estricta de negocio (título no vacío, máx. 100 caracteres, unicidad insensible a mayúsculas y prioridades `"baja"`, `"media"`, `"alta"`) y middleware global de errores.
+* **Edición:** Modificación de tareas ya creadas (título, prioridad y estado completado) desde el formulario superior con botón de cancelar, exclusión de duplicados para el propio ID y sincronización con el backend (`PATCH`/`PUT`).
+* **Modo claro / oscuro:** Alternancia en cabecera con detección automática del sistema (`prefers-color-scheme`) y persistencia de la preferencia.
+* **Estadísticas y barra de progreso:** Contadores en tiempo real de tareas totales, pendientes, completadas y porcentaje de progreso.
+* **Filtros dinámicos y prioridades:** Visualización de *Todas*, *Pendientes* o *Completadas* (`aria-pressed`) y etiquetas de prioridad.
+* **Reordenación (*Drag and Drop*):** Permite arrastrar y soltar tareas para organizar la lista.
+* **Diseño responsive y accesibilidad:** Adaptado a móvil y escritorio con navegación por teclado (`:focus-visible`), `<label>` y atributos `aria-*`.
+* **Cliente HTTP asíncrono:** Comunicación mediante `fetch` con gestión de estados de carga, éxito y error en la interfaz.
+---
+
+## Tecnologías
+
+| Frontend | Uso |
+| :--- | :--- |
+| HTML5 | Estructura semántica y accesibilidad (`aria-*`) |
+| Tailwind CSS | Estilos responsive, Flexbox y soporte para modo oscuro |
+| JavaScript (ES6 Modules) | Lógica de UI, filtros, *drag and drop* y consumo de la API |
+
+| Backend | Uso |
+| :--- | :--- |
+| Node.js & Express | Servidor HTTP, enrutamiento `/api/v1/tasks` y middlewares |
+| dotenv | Carga y validación de variables de entorno (`PORT`, `NODE_ENV`) |
+
+| Auxiliares | Uso |
+| :--- | :--- |
+| Fetch API | Cliente HTTP asíncrono (`server/src/api/client.js`) |
+| Vercel | Despliegue continuo del frontend |
+| Git & GitHub | Control de versiones |
 
 ---
 
-## Arquitectura del proyecto y diseño de carpetas
-
-El proyecto separa la interfaz de usuario (en la raíz) de la lógica del servidor (`server/`). En el backend se ha elegido una **arquitectura modular por capas** (*Layered Architecture*) para aplicar el principio de responsabilidad única (*Single Responsibility Principle*):
+## Estructura del proyecto
 
 ```text
+TaskFlow-App/
 ├── index.html                  # Estructura semántica, cabecera, modo oscuro y plantilla
 ├── app.js                      # Lógica de UI, estados de red, filtros, estadísticas y drag & drop
 ├── README.md                   # Documentación del proyecto
 ├── docs/
 │   └── backend-api.md          # Documentación sobre Axios, Postman, Sentry y Swagger
-└── server/                     # Backend Node.js + Express
+└── server/                     # Backend Node.js + Express (arquitectura por capas)
     ├── .env                    # Variables de entorno (PORT, NODE_ENV)
     ├── package.json            # Dependencias y scripts del servidor
     └── src/
@@ -57,34 +72,13 @@ El proyecto separa la interfaz de usuario (en la raíz) de la lógica del servid
             └── task.service.js # Capa de negocio: validaciones y persistencia en memoria
 ```
 
-### Responsabilidad de cada capa
-* **`config/` (`env.js`):** Centraliza la lectura de variables de entorno mediante `dotenv`, evitando valores *hardcodeados* en el código fuente y asegurando que el servidor disponga de configuración válida al arrancar.
-* **`routes/` (`task.routes.js`):** Define el mapa de rutas de la API REST (`GET /`, `POST /`, `DELETE /:id`) y las enlaza con los métodos del controlador. No contiene lógica de negocio.
-* **`controllers/` (`task.controller.js`):** Actúa como puente entre el protocolo HTTP y la lógica de la aplicación. Extrae parámetros (`req.params`, `req.body`), invoca al servicio correspondiente, devuelve el código de estado HTTP adecuado (`200`, `201`, `204`) y delega cualquier excepción a `next(err)`.
-* **`services/` (`task.service.js`):** Contiene la lógica de negocio pura y el acceso a datos (actualmente un *array* en memoria). Aquí se ejecutan las validaciones de título (no vacío, máximo 100 caracteres, unicidad insensible a mayúsculas) y prioridad, lanzando errores tipados cuando no se cumplen.
-* **`api/` (`client.js`):** Encapsula las llamadas `fetch` del frontend hacia el servidor, centralizando cabeceras, parseo de JSON y manejo de respuestas HTTP no exitosas.
+### Arquitectura de capas y middlewares
 
----
-
-## Funcionamiento técnico de los Middlewares
-
-En Express, un *middleware* es una función interceptora dentro del ciclo petición-respuesta (*Request-Response Cycle*) con acceso a los objetos `req` (petición), `res` (respuesta) y a la función `next` para ceder el control al siguiente eslabón de la cadena.
-
-En `server/src/index.js` los middlewares se ejecutan de forma secuencial en el siguiente orden:
-
-1. **Middleware de análisis de cuerpo JSON (`express.json()`):**
-   * **Función:** Intercepta las peticiones entrantes cuya cabecera `Content-Type` sea `application/json`, lee el *stream* de datos del cuerpo (*body*) y lo deserializa en un objeto JavaScript accesible desde `req.body`.
-   * **Comportamiento ante fallos:** Si el cliente envía un JSON sintácticamente inválido, `express.json()` genera un `SyntaxError` y lo pasa automáticamente al middleware de errores.
-
-2. **Middleware de enrutamiento versionado (`app.use('/api/v1/tasks', taskRoutes)`):**
-   * **Función:** Monta el *router* modular `taskRoutes` bajo el prefijo `/api/v1/tasks`. Permite versionar la API (`/v1/`) para facilitar futuras evoluciones sin romper clientes existentes y delega cada verbo HTTP al controlador correspondiente.
-
-3. **Middleware global de manejo de errores (`(err, req, res, next)`):**
-   * **Función:** Es un middleware especial de **4 parámetros** ubicado al final de la cadena en `index.js`. Express lo invoca únicamente cuando un controlador o middleware previo llama a `next(err)` o lanza una excepción síncrona.
-   * **Mapeo de códigos de estado:**
-     * **`404 Not Found`:** Si el error incluye el identificador `NOT_FOUND` (por ejemplo, al intentar eliminar un `id` inexistente).
-     * **`400 Bad Request`:** Si el error proviene de una regla de validación de negocio (título vacío, duplicado, >100 caracteres o prioridad no permitida).
-     * **`500 Internal Server Error`:** Para cualquier fallo inesperado del servidor, devolviendo un mensaje JSON genérico sin exponer *stack traces* internos al cliente.
+* **Capas del servidor:** `config/` centraliza variables de entorno; `routes/` mapea los endpoints REST; `controllers/` gestiona peticiones/respuestas HTTP (`200`, `201`, `204`); y `services/` aplica las reglas de negocio y persistencia en memoria.
+* **Cadena de middlewares (`index.js`):**
+  1. `express.json()`: Deserializa el cuerpo de las peticiones JSON en `req.body`.
+  2. `app.use('/api/v1/tasks', taskRoutes)`: Enrutamiento versionado hacia el módulo de tareas.
+  3. `(err, req, res, next)`: Middleware global de errores que mapea fallos a `400 Bad Request`, `404 Not Found` o `500 Internal Server Error` sin exponer *stack traces*.
 
 ---
 
@@ -92,63 +86,53 @@ En `server/src/index.js` los middlewares se ejecutan de forma secuencial en el s
 
 **Base URL (entorno local):** `http://localhost:3000/api/v1/tasks`
 
-### 1. Obtener todas las tareas (`GET`)
-```bash
-curl -X GET http://localhost:3000/api/v1/tasks
-```
-**Respuesta (`200 OK`):**
-```json
-[
-  {
-    "id": "1733310000000",
-    "title": "Revisar documentación",
-    "priority": "alta",
-    "completed": false
-  }
-]
-```
+* **Obtener todas las tareas (`GET`):**
 
-### 2. Crear una nueva tarea (`POST`)
-```bash
-curl -X POST http://localhost:3000/api/v1/tasks \
-  -H "Content-Type: application/json" \
-  -d '{"title": "Preparar presentación", "priority": "media"}'
-```
-**Respuesta (`201 Created`):**
-```json
-{
-  "id": "1733310054321",
-  "title": "Preparar presentación",
-  "priority": "media",
-  "completed": false
-}
-```
-**Ejemplo de error de validación (`400 Bad Request`):**
-```json
-{
-  "error": "Ya existe una tarea con ese título."
-}
-```
+  ```bash
+  curl -X GET http://localhost:3000/api/v1/tasks
+  ```
 
-### 3. Eliminar una tarea (`DELETE`)
-```bash
-curl -X DELETE http://localhost:3000/api/v1/tasks/1733310054321
-```
-**Respuestas posibles:**
-* **`204 No Content`:** La tarea se ha eliminado correctamente (sin cuerpo en la respuesta).
-* **`404 Not Found`:** No existe ninguna tarea con ese `id`.
+  Respuesta `200 OK`: `[{"id": "1733310000000", "title": "Revisar documentación", "priority": "alta", "completed": false}]`
+
+* **Crear una tarea (`POST`):**
+
+  ```bash
+  curl -X POST http://localhost:3000/api/v1/tasks \
+    -H "Content-Type: application/json" \
+    -d '{"title": "Preparar presentación", "priority": "media"}'
+  ```
+
+  Respuesta `201 Created`: devuelve la tarea creada con su `id` y `"completed": false` (o `400 Bad Request` si falla una validación, ej. título duplicado).
+
+* **Eliminar una tarea (`DELETE`):**
+
+  ```bash
+  curl -X DELETE http://localhost:3000/api/v1/tasks/1733310054321
+  ```
+
+  Respuestas posibles: `204 No Content` (eliminada) o `404 Not Found` (si el `id` no existe).
 
 ---
 
 ## Cómo ejecutarlo en local
 
-1. **Arrancar el backend:**
+1. **Clonar el repositorio:**
+
+   ```bash
+   git clone https://github.com/AntonicoG/TaskFlow-App.git
+   cd TaskFlow-App
+   ```
+2. **Arrancar el backend:**
+
    ```bash
    cd server
    npm install
    npm run dev
    ```
-   El servidor quedará escuchando en `http://localhost:3000`.
 
-2. **Abrir el frontend:**
-   Abre `index.html` mediante un servidor HTTP local (por ejemplo, la extensión **Live Server** en VS Code) para cargar los módulos ES6 correctamente.
+   El servidor quedará escuchando en `http://localhost:3000`.
+3. **Abrir el frontend:** Abre `index.html` mediante un servidor HTTP local (por ejemplo, la extensión **Live Server** en VS Code) para cargar los módulos ES6 correctamente.
+
+---
+
+*Desarrollado por **Antonio G.** — TaskFlow V3 — 2026*

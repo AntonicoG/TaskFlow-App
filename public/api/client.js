@@ -36,6 +36,13 @@ export async function createTask(taskData) {
   });
 }
 
+export async function updateTask(id, taskData) {
+  return sendRequest(`${API_BASE_URL}/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(taskData),
+  });
+}
+
 export async function removeTask(id) {
   return sendRequest(`${API_BASE_URL}/${encodeURIComponent(id)}`, {
     method: 'DELETE',
