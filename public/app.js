@@ -1,4 +1,4 @@
-import { getTasks, createTask, removeTask } from "./api/client.js";
+import { getTasks, createTask, updateTask, removeTask } from "./api/client.js";
 
 const MAX_TITLE_LENGTH = 100;
 const VALID_PRIORITIES = ["baja", "media", "alta"];
@@ -42,6 +42,7 @@ const FILTER_STATE_CLASSES = [
 ];
 
 const form = document.getElementById("task-form");
+const formTitle = document.getElementById("form-title");
 const titleInput = document.getElementById("task-title");
 const priorityInput = document.getElementById("task-priority");
 const submitBtn = form?.querySelector('button[type="submit"]');
@@ -60,6 +61,17 @@ const statCompleted = document.getElementById("stat-completed");
 const statPercentage = document.getElementById("stat-percentage");
 const statProgressBar = document.getElementById("stat-progress-bar");
 
+let cancelEditBtn = null;
+if (form && submitBtn) {
+  cancelEditBtn = document.createElement("button");
+  cancelEditBtn.type = "button";
+  cancelEditBtn.id = "cancel-edit-btn";
+  cancelEditBtn.textContent = "Cancelar";
+  cancelEditBtn.className =
+    "hidden ml-2 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer";
+  submitBtn.insertAdjacentElement("afterend", cancelEditBtn);
+}
+
 /**
  * @typedef {Object} Task
  * @property {string} id - Identificador único.
@@ -72,13 +84,8 @@ let tasks = [];
 let currentFilter = "all";
 let draggedId = null;
 let isLoading = false;
+let editingTaskId = null;
 
-/**
- * Aplica o quita la clase `dark` en `<html>` y actualiza el botón de tema.
- * @param {boolean} isDark
- * @param {boolean} [persist=true]
- * @returns {void}
- */
 function applyTheme(isDark, persist = true) {
   document.documentElement.classList.toggle("dark", isDark);
 
@@ -101,10 +108,6 @@ function applyTheme(isDark, persist = true) {
   }
 }
 
-/**
- * Inicializa el tema según preferencia guardada o preferencia automática del sistema.
- * @returns {void}
- */
 function initTheme() {
   let savedTheme = null;
   try {
@@ -138,10 +141,6 @@ function initTheme() {
   });
 }
 
-/**
- * Obtiene o crea un contenedor visual para estados de red (carga / error).
- * @returns {HTMLDivElement | null}
- */
 function getNetworkBanner() {
   let banner = document.getElementById("network-status");
   if (!banner && taskList && taskList.parentNode) {
@@ -154,11 +153,6 @@ function getNetworkBanner() {
   return banner;
 }
 
-/**
- * Actualiza el indicador visual de carga o error de red en la interfaz.
- * @param {{ loading?: boolean, error?: string }} state
- * @returns {void}
- */
 function setNetworkState({ loading = false, error = "" } = {}) {
   isLoading = loading;
 
@@ -166,6 +160,9 @@ function setNetworkState({ loading = false, error = "" } = {}) {
     submitBtn.disabled = loading;
     submitBtn.classList.toggle("opacity-60", loading);
     submitBtn.classList.toggle("cursor-not-allowed", loading);
+  }
+  if (cancelEditBtn) {
+    cancelEditBtn.disabled = loading;
   }
 
   const banner = getNetworkBanner();
@@ -201,7 +198,7 @@ function setNetworkState({ loading = false, error = "" } = {}) {
   }
 
   if (loading) {
-    banner.textContent = "Cargando tareas desde el servidor...";
+    banner.textContent = "Sincronizando tareas con el servidor...";
     banner.classList.add(
       "bg-blue-50",
       "dark:bg-blue-950/60",
@@ -217,41 +214,22 @@ function setNetworkState({ loading = false, error = "" } = {}) {
   banner.classList.add("hidden");
 }
 
-/**
- * Indica si la prioridad es uno de los valores permitidos.
- * @param {string} priority - Valor a comprobar.
- * @returns {boolean} `true` si es "baja", "media" o "alta".
- */
 function isValidPriority(priority) {
   return VALID_PRIORITIES.includes(priority);
 }
 
-/**
- * Normaliza un título para compararlo sin espacios sobrantes ni diferencias de mayúsculas.
- * @param {string} title - Título original.
- * @returns {string} Título recortado y en minúsculas.
- */
 function normalizeTitle(title) {
   return title.trim().toLocaleLowerCase("es");
 }
 
-/**
- * Comprueba si ya existe una tarea con el mismo título.
- * @param {string} title - Título a buscar.
- * @returns {boolean} `true` si hay otra tarea equivalente.
- */
-function isDuplicateTitle(title) {
+function isDuplicateTitle(title, excludeId = null) {
   const normalized = normalizeTitle(title);
-  return tasks.some((task) => normalizeTitle(task.title) === normalized);
+  return tasks.some(
+    (task) => String(task.id) !== String(excludeId) && normalizeTitle(task.title) === normalized
+  );
 }
 
-/**
- * Valida el título y la prioridad antes de crear una tarea.
- * @param {string} title - Título introducido en el formulario.
- * @param {string} priority - Prioridad seleccionada.
- * @returns {{ ok: true, title: string, priority: "baja" | "media" | "alta" } | { ok: false, message: string, field: "title" | "priority" }}
- */
-function validateTaskInput(title, priority) {
+function validateTaskInput(title, priority, excludeId = null) {
   const trimmed = typeof title === "string" ? title.trim() : "";
 
   if (!trimmed) {
@@ -266,7 +244,7 @@ function validateTaskInput(title, priority) {
     };
   }
 
-  if (isDuplicateTitle(trimmed)) {
+  if (isDuplicateTitle(trimmed, excludeId)) {
     return { ok: false, field: "title", message: "Ya existe una tarea con ese título." };
   }
 
@@ -281,20 +259,12 @@ function validateTaskInput(title, priority) {
   return { ok: true, title: trimmed, priority };
 }
 
-/**
- * Devuelve las tareas visibles según el filtro activo.
- * @returns {Task[]}
- */
 function getFilteredTasks() {
   if (currentFilter === "pending") return tasks.filter((task) => !task.completed);
   if (currentFilter === "completed") return tasks.filter((task) => task.completed);
   return tasks;
 }
 
-/**
- * Actualiza los contadores de total, pendientes, completadas y porcentaje.
- * @returns {void}
- */
 function updateStats() {
   const total = tasks.length;
   const completed = tasks.filter((task) => task.completed).length;
@@ -313,13 +283,6 @@ function updateStats() {
   }
 }
 
-/**
- * Aplica o retira el estilo visual de una tarea completada.
- * @param {HTMLElement} li
- * @param {HTMLElement} textEl
- * @param {boolean} isCompleted
- * @returns {void}
- */
 function applyCompletedStyles(li, textEl, isCompleted) {
   li.classList.toggle("bg-slate-100", isCompleted);
   li.classList.toggle("dark:bg-slate-800/40", isCompleted);
@@ -330,10 +293,6 @@ function applyCompletedStyles(li, textEl, isCompleted) {
   textEl.classList.toggle("dark:text-slate-200", !isCompleted);
 }
 
-/**
- * Marca el botón del filtro activo y actualiza su estado accesible.
- * @returns {void}
- */
 function updateFilterButtonsUI() {
   filterButtons.forEach((btn) => {
     const isActive = btn.dataset.filter === currentFilter;
@@ -343,12 +302,6 @@ function updateFilterButtonsUI() {
   });
 }
 
-/**
- * Reordena visualmente las tareas en memoria y vuelve a pintar la lista.
- * @param {string | null} fromId
- * @param {string} toId
- * @returns {void}
- */
 function reorderTasks(fromId, toId) {
   if (!fromId || fromId === toId) return;
 
@@ -361,25 +314,55 @@ function reorderTasks(fromId, toId) {
   render();
 }
 
-/**
- * Enlaza completar, eliminar y reordenar sobre un elemento de la lista.
- * @param {HTMLLIElement} li
- * @param {Task} task
- * @param {HTMLInputElement} checkbox
- * @param {HTMLElement} textEl
- * @param {HTMLButtonElement} deleteBtn
- * @returns {void}
- */
-function bindTaskItem(li, task, checkbox, textEl, deleteBtn) {
-  checkbox.addEventListener("change", () => {
-    task.completed = checkbox.checked;
+function startEditing(task) {
+  editingTaskId = String(task.id);
+  titleInput.value = task.title;
+  priorityInput.value = task.priority;
+  if (formTitle) formTitle.textContent = "Editar tarea";
+  if (submitBtn) submitBtn.textContent = "Guardar cambios";
+  if (cancelEditBtn) cancelEditBtn.classList.remove("hidden");
+  setFormError("");
+  titleInput.focus();
+}
+
+function resetFormMode() {
+  editingTaskId = null;
+  form.reset();
+  priorityInput.value = "media";
+  if (formTitle) formTitle.textContent = "Nueva tarea";
+  if (submitBtn) submitBtn.textContent = "Añadir tarea";
+  if (cancelEditBtn) cancelEditBtn.classList.add("hidden");
+}
+
+function bindTaskItem(li, task, checkbox, textEl, editBtn, deleteBtn) {
+  checkbox.addEventListener("change", async () => {
+    const previousState = Boolean(task.completed);
+    const nextState = checkbox.checked;
+    task.completed = nextState;
 
     if (currentFilter === "all") {
-      applyCompletedStyles(li, textEl, task.completed);
+      applyCompletedStyles(li, textEl, nextState);
       updateStats();
     } else {
       render();
     }
+
+    try {
+      const updated = await updateTask(task.id, { completed: nextState });
+      tasks = tasks.map((item) => (item.id === task.id ? updated : item));
+    } catch (err) {
+      task.completed = previousState;
+      setNetworkState({
+        loading: false,
+        error: err.message || "No se pudo actualizar el estado en el servidor."
+      });
+      render();
+    }
+  });
+
+  editBtn?.addEventListener("click", () => {
+    if (isLoading) return;
+    startEditing(task);
   });
 
   deleteBtn.addEventListener("click", async () => {
@@ -389,6 +372,9 @@ function bindTaskItem(li, task, checkbox, textEl, deleteBtn) {
     try {
       await removeTask(task.id);
       tasks = tasks.filter((item) => item.id !== task.id);
+      if (editingTaskId === String(task.id)) {
+        resetFormMode();
+      }
       setNetworkState({ loading: false, error: "" });
       render();
     } catch (err) {
@@ -419,10 +405,6 @@ function bindTaskItem(li, task, checkbox, textEl, deleteBtn) {
   });
 }
 
-/**
- * Vacía la lista y pinta las tareas que corresponden al filtro activo.
- * @returns {void}
- */
 function render() {
   taskList.innerHTML = "";
   const visibleTasks = getFilteredTasks();
@@ -433,16 +415,18 @@ function render() {
     const checkbox = clone.querySelector(".toggle-task");
     const textEl = clone.querySelector(".task-text");
     const badgeEl = clone.querySelector(".task-badge");
+    const editBtn = clone.querySelector(".edit-btn");
     const deleteBtn = clone.querySelector(".delete-btn");
 
     li.dataset.id = String(task.id);
     checkbox.checked = Boolean(task.completed);
     textEl.textContent = task.title;
     badgeEl.textContent = `Prioridad: ${task.priority}`;
+    if (editBtn) editBtn.setAttribute("aria-label", `Editar tarea "${task.title}"`);
     deleteBtn.setAttribute("aria-label", `Eliminar tarea "${task.title}"`);
 
     applyCompletedStyles(li, textEl, Boolean(task.completed));
-    bindTaskItem(li, task, checkbox, textEl, deleteBtn);
+    bindTaskItem(li, task, checkbox, textEl, editBtn, deleteBtn);
     taskList.appendChild(clone);
   }
 
@@ -450,12 +434,6 @@ function render() {
   updateStats();
 }
 
-/**
- * Muestra un error de validación en el formulario, o lo oculta si está vacío.
- * @param {string} [message=""]
- * @param {"title" | "priority"} [field]
- * @returns {void}
- */
 function setFormError(message = "", field) {
   formError.textContent = message;
   const hasError = message.length > 0;
@@ -471,16 +449,11 @@ function setFormError(message = "", field) {
   input.focus();
 }
 
-/**
- * Crea una tarea en el backend si el formulario es válido y actualiza la UI.
- * @param {SubmitEvent} event
- * @returns {Promise<void>}
- */
 async function handleSubmit(event) {
   event.preventDefault();
   if (isLoading) return;
 
-  const validation = validateTaskInput(titleInput.value, priorityInput.value);
+  const validation = validateTaskInput(titleInput.value, priorityInput.value, editingTaskId);
   if (!validation.ok) {
     setFormError(validation.message, validation.field);
     return;
@@ -490,18 +463,30 @@ async function handleSubmit(event) {
   setNetworkState({ loading: true, error: "" });
 
   try {
-    const createdTask = await createTask({
-      title: validation.title,
-      priority: validation.priority,
-      completed: false
-    });
+    if (editingTaskId !== null) {
+      const existing = tasks.find((t) => String(t.id) === editingTaskId);
+      const updatedTask = await updateTask(editingTaskId, {
+        title: validation.title,
+        priority: validation.priority,
+        completed: existing ? Boolean(existing.completed) : false
+      });
 
-    tasks.unshift(createdTask);
+      tasks = tasks.map((t) => (String(t.id) === editingTaskId ? updatedTask : t));
+      resetFormMode();
+    } else {
+      const createdTask = await createTask({
+        title: validation.title,
+        priority: validation.priority,
+        completed: false
+      });
+
+      tasks.unshift(createdTask);
+      form.reset();
+      priorityInput.value = "media";
+    }
+
     setNetworkState({ loading: false, error: "" });
     render();
-
-    form.reset();
-    priorityInput.value = "media";
     titleInput.focus();
   } catch (err) {
     setNetworkState({ loading: false, error: "" });
@@ -509,21 +494,12 @@ async function handleSubmit(event) {
   }
 }
 
-/**
- * Cambia el filtro activo y vuelve a pintar la lista.
- * @param {string} filter
- * @returns {void}
- */
 function setFilter(filter) {
   if (filter !== "all" && filter !== "pending" && filter !== "completed") return;
   currentFilter = filter;
   render();
 }
 
-/**
- * Carga inicial de tareas desde el backend.
- * @returns {Promise<void>}
- */
 async function init() {
   setNetworkState({ loading: true, error: "" });
   try {
@@ -535,13 +511,18 @@ async function init() {
     tasks = [];
     setNetworkState({
       loading: false,
-      error: err.message || "No se pudo conectar con el servidor (http://localhost:3000)."
+      error: err.message || "No se pudo conectar con el servidor."
     });
     render();
   }
 }
 
 form.addEventListener("submit", handleSubmit);
+
+cancelEditBtn?.addEventListener("click", () => {
+  setFormError("");
+  resetFormMode();
+});
 
 titleInput.addEventListener("input", () => {
   if (formError.textContent) setFormError("");

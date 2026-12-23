@@ -4,7 +4,7 @@ require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env'
 const port = process.env.PORT || 3000;
 
 module.exports = {
-  port,
+  port: process.env.PORT || 3000,
 };
 
 const portNumber = Number(process.env.PORT);
